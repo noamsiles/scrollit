@@ -1,16 +1,25 @@
+import fastifyStatic from '@fastify/static';
 import fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
 import {
 	serializerCompiler,
 	validatorCompiler,
 	type ZodTypeProvider,
 } from 'fastify-type-provider-zod';
-
+import path from 'path';
+import apiRoutes from './routes';
 import logger from './utils/logger';
 
 const app = fastify({ loggerInstance: logger })
 	.setValidatorCompiler(validatorCompiler)
 	.setSerializerCompiler(serializerCompiler)
 	.withTypeProvider<ZodTypeProvider>();
+
+app.register(fastifyStatic, {
+	root: path.join(process.cwd(), 'public'),
+	prefix: '/public/',
+});
+
+await app.register(apiRoutes, { prefix: '/api' });
 
 app.get('/health', async (_request: FastifyRequest, reply: FastifyReply) => {
 	reply.code(200).send({ message: 'Hello world!' });
