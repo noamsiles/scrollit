@@ -1,4 +1,4 @@
-import type { Document, Filter, OptionalUnlessRequiredId } from 'mongodb';
+import type { Document, Filter, OptionalUnlessRequiredId, Sort } from 'mongodb';
 import { getDB } from './client';
 
 const getCollection = <T extends Document>(dbName: string, collectionName: string) =>
@@ -41,8 +41,16 @@ export const createCollectionOperations = <T extends Document>(
 	const findOne = async (filter: Filter<T>) =>
 		await getCollection<T>(dbName, collectionName).findOne(filter);
 
-	const findMany = async (filter: Filter<T>) =>
-		await getCollection<T>(dbName, collectionName).find(filter).toArray();
+	const findMany = async (filter: Filter<T>, sort?: Sort, limit?: number) => {
+		const sortingBy = sort ? sort : 1;
+		return limit
+			? await getCollection<T>(dbName, collectionName)
+					.find(filter)
+					.sort(sortingBy)
+					.limit(limit)
+					.toArray()
+			: await getCollection<T>(dbName, collectionName).find(filter).sort(sortingBy).toArray();
+	};
 
 	return { insertOne, insertMany, updateOne, updateMany, findOne, findMany };
 };
