@@ -1,4 +1,5 @@
 import path from 'node:path';
+import cors from "@fastify/cors";
 import fastifyStatic from '@fastify/static';
 import fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
 import {
@@ -8,11 +9,15 @@ import {
 } from 'fastify-type-provider-zod';
 import apiRoutes from './routes';
 import logger from './utils/logger';
+import config from './config';
+import reqErrorHandler from './middlewares/req-error-handler';
 
 const app = fastify({ loggerInstance: logger })
 	.setValidatorCompiler(validatorCompiler)
 	.setSerializerCompiler(serializerCompiler)
 	.withTypeProvider<ZodTypeProvider>();
+
+app.setErrorHandler(reqErrorHandler)
 
 app.register(fastifyStatic, {
 	root: path.join(process.cwd(), 'public'),

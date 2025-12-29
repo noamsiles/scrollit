@@ -7,8 +7,8 @@ const client = new MongoClient(dbUrl);
 
 export const StartDB = async () => {
 	try {
-		client.connect();
-		logger.info('Connected successfully to server');
+		await client.connect();
+		logger.info('Connected successfully to DB');
 	} catch (err) {
 		throw new Error(`Unable to connect to DB: ${err}`);
 	}

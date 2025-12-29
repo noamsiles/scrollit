@@ -37,7 +37,7 @@ export const getReelsSchema = {
 		response: {
 			200: z.object({
 				items: z.array(createReelBody.extend({ id: z.string(), publishedAt: z.date('iso') })),
-				nextCursor: z.base64(),
+				nextCursor: z.base64().or(z.undefined()),
 			}),
 		},
 	},
