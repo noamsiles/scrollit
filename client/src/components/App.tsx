@@ -1,11 +1,7 @@
-import '../styles/App.css';
+import FeedPage from './FeedPage';
 
-function App() {
-	return (
-		<div>
-			<h1>Hello app!</h1>
-		</div>
-	);
-}
+const App = () => {
+	return <FeedPage />;
+};
 
 export default App;
