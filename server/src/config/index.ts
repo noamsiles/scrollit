@@ -8,6 +8,10 @@ const config = {
 	dbName: process.env.DB_NAME ?? 'scrollit',
 	port: Number(process.env.PORT ?? 3000),
 	clientUrl: process.env.CLIENT_URL ?? 'http://localhost:5173',
+	alpacaMarketDataUrl: process.env.ALPACA_MARKET_DATA_URL ?? 'https://data.alpaca.markets',
+	alpacaKeyId: process.env.ALPACA_KEY_ID!,
+	alpacaSecretKey: process.env.ALPACA_SECRET_KEY!,
+	loadNewsIntevals: Number(process.env.LOAD_NEWS_INTERVALS ?? 3 * 60),
 };
 
 export default config;

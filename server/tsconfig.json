@@ -1,6 +1,8 @@
 {
 	"extends": "../tsconfig.base.json",
 	"compilerOptions": {
+		"types": ["node"],
+		"lib": ["es2022"],
 		"target": "ESNext",
 		"module": "ESNext",
 		"moduleResolution": "node",
