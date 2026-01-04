@@ -12,6 +12,10 @@ const config = {
 	alpacaKeyId: process.env.ALPACA_KEY_ID!,
 	alpacaSecretKey: process.env.ALPACA_SECRET_KEY!,
 	loadNewsIntevals: Number(process.env.LOAD_NEWS_INTERVALS ?? 3 * 60),
+	hfAPIKey: process.env.HF_API_KEY!,
+	hfModel: process.env.HF_MODEL ?? 'facebook/bart-large-cnn',
+	maxPastTimeTosummerizeInMinutes: Number(process.env.MAX_PAST_TIME_TO_SUMMERIZE_IN_MINUTES ?? 180),
+	summerizeIntevals: Number(process.env.LOAD_NEWS_INTERVALS ?? 3 * 60),
 };
 
 export default config;

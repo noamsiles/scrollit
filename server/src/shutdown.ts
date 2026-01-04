@@ -1,5 +1,6 @@
 import { closeDB } from './db/client';
 import { stopNewsPolling } from './jobs/load-news';
+import { stopSummerize } from './jobs/summerize';
 import { CloseServer } from './server';
 import logger from './utils/logger';
 
@@ -30,6 +31,7 @@ const shutdown = async () => {
 		await closeDB();
 		await CloseServer();
 		stopNewsPolling();
+		stopSummerize();
 		logger.info('Successfully finished shutdown');
 		process.exitCode = 0;
 	} catch (error) {

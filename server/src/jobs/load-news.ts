@@ -1,9 +1,8 @@
 import config from '../config';
 import { ingestAlpacaNews } from '../services/fetch-news';
 import logger from '../utils/logger';
-import tick from './manager';
+import tick, { NINUTES_MS } from './manager';
 
-const milisecondInMinutes = 60000;
 let timer: ReturnType<typeof setInterval> | null = null;
 
 export const startNewsPollingJob = async () => {
@@ -13,7 +12,7 @@ export const startNewsPollingJob = async () => {
 
 	timer = setInterval(
 		async () => await tick(ingestAlpacaNews),
-		config.loadNewsIntevals * milisecondInMinutes,
+		config.loadNewsIntevals * NINUTES_MS,
 	);
 };
 

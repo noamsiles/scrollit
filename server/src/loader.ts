@@ -1,5 +1,6 @@
 import { StartDB } from './db/client';
 import { startNewsPollingJob } from './jobs/load-news';
+import { startSummerizeJob } from './jobs/summerize';
 import { StartServer } from './server';
 
 const loadProgram = async () => {
@@ -7,6 +8,7 @@ const loadProgram = async () => {
 		await StartDB();
 		await StartServer();
 		await startNewsPollingJob();
+		await startSummerizeJob();
 	} catch (err) {
 		throw new Error(`failed to load program: ${err}`);
 	}

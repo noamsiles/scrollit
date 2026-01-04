@@ -1,21 +1,21 @@
 export type AlpacaNewsParams = {
 	symbols?: string; // e.g. "AAPL,TSLA"
-	limit?: number; // e.g. 10
+	limit?: number;
 	sort?: 'ASC' | 'DESC';
 };
 
 export type SingleNew = {
 	author: string;
-	content: string;
+	content?: string;
 	created_at: string; // Date
 	headline: string;
 	id: number;
 	images: { size: string; url: string }[];
-	source: string; // Web site Name
-	summary: string;
+	source?: string; // Web site Name
+	summary?: string;
 	symbols: string[];
 	updated_at: string; // Date
-	url: string; // Web site url
+	url?: string; // Web site url
 };
 
 export type NewsRes = {

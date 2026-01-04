@@ -42,7 +42,7 @@ export const createCollectionOperations = <T extends Document>(
 		await getCollection<T>(dbName, collectionName).findOne(filter);
 
 	const findMany = async (filter: Filter<T>, sort?: Sort, limit?: number) => {
-		const sortingBy = sort ? sort : 1;
+		const sortingBy: Sort = sort ? sort : { updatedAt: 1 };
 		return limit
 			? await getCollection<T>(dbName, collectionName)
 					.find(filter)

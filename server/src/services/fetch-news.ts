@@ -1,5 +1,5 @@
-import alpacaDataReq from '../api/alpaca';
-import { insertNews } from '../repositories/alpaca-news';
+import { alpacaDataReq } from '../api/alpaca';
+import { insertNews } from '../repositories/news';
 import type { AlpacaNewsParams, NewsRes } from '../types/news';
 import logger from '../utils/logger';
 
