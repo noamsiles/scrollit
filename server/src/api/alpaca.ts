@@ -8,6 +8,8 @@ export const alpacaDataReq = createReq(config.alpacaMarketDataUrl, {
 	},
 });
 
+const validateStatus = (s: number) => s >= 200 && s < 400;
+
 export const alpacaSourceSiteReq = createReq('', {
 	maxRedirects: 5,
 	headers: {
@@ -16,5 +18,15 @@ export const alpacaSourceSiteReq = createReq('', {
 		Accept: 'text/html,application/xhtml+xml',
 	},
 	responseType: 'text',
-	validateStatus: (s: number) => s >= 200 && s < 400,
+	validateStatus,
+});
+
+export const downloadImage = createReq('', {
+	headers: {
+		'User-Agent':
+			'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36',
+		Accept: 'image/*,*/*;q=0.8',
+	},
+	responseType: 'arraybuffer',
+	validateStatus,
 });

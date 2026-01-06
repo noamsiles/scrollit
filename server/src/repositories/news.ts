@@ -25,3 +25,6 @@ export const updateNewsStatus = async (filter: Filter<News>, status: newStatus) 
 
 export const updateCaptionOfNew = async (id: ObjectId, caption: string) =>
 	await updateOne({ _id: id }, { caption, status: newStatuses.Summarized });
+
+export const updateVideoOfNew = async (id: ObjectId, videoUrl: string) =>
+	await updateOne({ _id: id }, { videoUrl, status: newStatuses.Published });
