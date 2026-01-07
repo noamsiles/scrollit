@@ -18,7 +18,8 @@ export const insertNews = async (news: SingleNew[]) => {
 	await insertMany(formattedNews);
 };
 
-export const findNews = async (filter: Filter<News>, sort?: Sort) => await findMany(filter, sort);
+export const findNews = async (filter: Filter<News>, sort?: Sort, limit?: number) =>
+	await findMany(filter, sort, limit);
 
 export const updateNewsStatus = async (filter: Filter<News>, status: newStatus) =>
 	await updateMany(filter, { status });

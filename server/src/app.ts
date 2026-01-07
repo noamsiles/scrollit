@@ -24,8 +24,7 @@ app.register(cors, {
 });
 
 app.register(fastifyStatic, {
-	root: path.join(process.cwd(), 'public'),
-	prefix: '/public/',
+	root: path.join(process.cwd(), '/public'),
 });
 
 await app.register(apiRoutes, { prefix: '/api' });

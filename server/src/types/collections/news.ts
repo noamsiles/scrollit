@@ -15,4 +15,6 @@ export type News = {
 	caption?: string;
 	videoUrl?: string;
 	status: newStatus;
+	updatedAt?: Date;
+	createdAt?: Date;
 };

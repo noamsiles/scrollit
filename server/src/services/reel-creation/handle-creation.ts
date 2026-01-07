@@ -30,23 +30,25 @@ export const createVideos = async () => {
 			{ updatedAt: -1 },
 		);
 
-		await Promise.all(
-			claimed.map(async (doc) => {
-				const prop = doc.properties;
+		// await Promise.all(
+		// 	claimed.map(async (doc) => {
+		for (const doc of claimed) {
+			const prop = doc.properties;
 
-				const imageUrl = prop.images?.length ? (prop.images[0]?.url ?? undefined) : undefined;
+			const imageUrl = prop.images?.length ? (prop.images[0]?.url ?? undefined) : undefined;
 
-				const id = String(doc._id);
+			const id = String(doc._id);
 
-				try {
-					const videoUrl = await createReelVideo(id, doc.caption!, imageUrl);
-					await updateVideoOfNew(doc._id, videoUrl);
-				} catch (err) {
-					logger.error(err, doc._id.toString());
-					await updateNewsStatus({ _id: doc._id }, newStatuses.Failed);
-				}
-			}),
-		);
+			try {
+				const videoUrl = await createReelVideo(id, doc.caption!, imageUrl);
+				await updateVideoOfNew(doc._id, videoUrl);
+			} catch (err) {
+				logger.error(err, doc._id.toString());
+				await updateNewsStatus({ _id: doc._id }, newStatuses.Failed);
+			}
+		}
+		// 	}),
+		// );
 
 		logger.info('Videos creation completed!');
 	} catch (err) {

@@ -1,12 +1,14 @@
+import type { FastifyRequest } from 'fastify';
 import { type Filter, ObjectId, type Sort } from 'mongodb';
-import { findReels } from '../repositories/reel';
-import { statuses } from '../schemas/reel';
-import type { Reel } from '../types/collections/reels';
-import type { GetReelsReq } from '../types/reel';
+import { findNews } from '../repositories/news';
+import { type News, newStatuses } from '../types/collections/news';
+import type { GetReelsQuery } from '../types/reel';
 import { decode, encode } from '../utils/encoding';
 
-export const getReels = async (reelsReq: GetReelsReq) => {
-	let filter: Filter<Reel> = { status: statuses.Published };
+export const getReels = async (req: FastifyRequest) => {
+	const reelsReq = req.query as GetReelsQuery;
+
+	let filter: Filter<News> = { status: newStatuses.Published, videoUrl: { $exists: true } };
 
 	if (reelsReq.cursor) {
 		const { date, id }: { date: string; id: string } = decode(reelsReq.cursor);
@@ -20,9 +22,9 @@ export const getReels = async (reelsReq: GetReelsReq) => {
 		};
 	}
 
-	const sort: Sort = { publishedAt: -1, _id: -1 };
+	const sort: Sort = { updatedAt: -1, _id: -1 };
 
-	const docs = await findReels(filter, sort, reelsReq.limit + 1);
+	const docs = await findNews(filter, sort, reelsReq.limit + 1);
 
 	const hasMore = docs.length > reelsReq.limit;
 	const page = hasMore ? docs.slice(0, reelsReq.limit) : docs;
@@ -30,17 +32,17 @@ export const getReels = async (reelsReq: GetReelsReq) => {
 	const nextCursor =
 		hasMore && page.length
 			? encode({
-					date: page[page.length - 1]!.publishedAt!.toISOString(),
+					date: page[page.length - 1]!.updatedAt!.toISOString(),
 					id: String(page[page.length - 1]!._id),
 				})
 			: undefined;
 
 	const reformattedReels = page.map((r) => ({
 		id: String(r._id),
-		headline: r.headline,
-		tickers: r.tickers,
-		playbackUrl: r.playbackUrl,
-		publishedAt: r.publishedAt,
+		headline: r.properties.headline,
+		tickers: r.properties.symbols,
+		playbackUrl: `${req.protocol}://${req.host}${r.videoUrl}`,
+		publishedAt: r.updatedAt,
 	}));
 
 	return { items: reformattedReels, nextCursor };

@@ -1,29 +1,14 @@
 import z from 'zod';
+import { newStatuses } from '../types/collections/news';
 
-export const statuses = {
-	Published: 'published' as const,
-	Draft: 'draft' as const,
-};
-
-export const createReelBody = z.object({
+export const reelBody = z.object({
+	id: z.string(),
 	headline: z.string().min(3),
 	tickers: z.array(z.string().min(1)).min(1),
 	playbackUrl: z.url(),
-	status: z.enum(Object.values(statuses)).default(statuses.Published),
-	publishedAt: z.iso.datetime().optional(),
+	status: z.enum(Object.values(newStatuses)).default(newStatuses.Published),
+	publishedAt: z.date('iso'),
 });
-
-export const createReelSchema = {
-	schema: {
-		body: createReelBody,
-		description: 'Create new reel',
-		response: {
-			201: z.object({
-				message: z.string(),
-			}),
-		},
-	},
-};
 
 export const getReelsQuery = z.object({
 	cursor: z.string().optional(),
@@ -36,7 +21,7 @@ export const getReelsSchema = {
 		description: 'Get reels',
 		response: {
 			200: z.object({
-				items: z.array(createReelBody.extend({ id: z.string(), publishedAt: z.date('iso') })),
+				items: z.array(reelBody),
 				nextCursor: z.base64().or(z.undefined()),
 			}),
 		},
