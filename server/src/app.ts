@@ -24,13 +24,19 @@ app.register(cors, {
 });
 
 app.register(fastifyStatic, {
-	root: path.join(process.cwd(), '/public'),
+	root: path.resolve(__dirname, '../public'),
+	prefix: '/',
 });
 
 await app.register(apiRoutes, { prefix: '/api' });
 
 app.get('/health', async (_request: FastifyRequest, reply: FastifyReply) => {
 	reply.code(200).send({ message: 'Hello world!' });
+});
+
+app.get('/*', async (req, reply) => {
+	if (req.raw.url?.startsWith('/api')) return reply.callNotFound();
+	return reply.sendFile('app/index.html');
 });
 
 await app.ready();
