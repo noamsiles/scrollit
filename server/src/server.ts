@@ -4,7 +4,7 @@ import logger from './utils/logger';
 
 export const StartServer = async () => {
 	try {
-		await app.listen({ port: config.port });
+		await app.listen({ port: config.port, host: '0.0.0.0' });
 		logger.info('Server successfully connected');
 	} catch (err) {
 		throw new Error(`Unable to connect server: ${err}`);
