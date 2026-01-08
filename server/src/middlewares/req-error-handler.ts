@@ -7,6 +7,10 @@ const reqErrorHandler = (err: Error, _req: FastifyRequest, reply: FastifyReply) 
 		return reply.status(400).send({
 			message: `Validation failed: ${err}`,
 		});
+	} else if (err.message.includes('not found')) {
+		return reply.status(404).send({
+			message: err.message,
+		});
 	} else {
 		logger.error(err);
 		reply.status(500).send({

@@ -1,49 +1,73 @@
 import type { FastifyRequest } from 'fastify';
-import { type Filter, ObjectId, type Sort } from 'mongodb';
-import { findNews } from '../repositories/news';
+import { type Filter, ObjectId, type Sort, type WithId } from 'mongodb';
+import { findNewById, findNews } from '../repositories/news';
 import { type News, newStatuses } from '../types/collections/news';
 import type { GetReelsQuery } from '../types/reel';
 import { decode, encode } from '../utils/encoding';
 
+const convertNewToReel = (news: WithId<News>, videoUrl: string) => ({
+	id: String(news._id),
+	headline: news.properties.headline,
+	tickers: news.properties.symbols,
+	playbackUrl: videoUrl,
+	publishedAt: news.updatedAt,
+	caption: news.caption,
+	posterUrl: undefined,
+});
+
 export const getReels = async (req: FastifyRequest) => {
-	const reelsReq = req.query as GetReelsQuery;
+	try {
+		const reelsReq = req.query as GetReelsQuery;
 
-	let filter: Filter<News> = { status: newStatuses.Published, videoUrl: { $exists: true } };
+		let filter: Filter<News> = { status: newStatuses.Published, videoUrl: { $exists: true } };
 
-	if (reelsReq.cursor) {
-		const { date, id }: { date: string; id: string } = decode(reelsReq.cursor);
+		if (reelsReq.cursor) {
+			const { date, id }: { date: string; id: string } = decode(reelsReq.cursor);
 
-		filter = {
-			...filter,
-			$or: [
-				{ publishedAt: { $lt: new Date(date) } },
-				{ publishedAt: new Date(date), _id: { $lt: new ObjectId(id) } },
-			],
-		};
+			filter = {
+				...filter,
+				$or: [
+					{ publishedAt: { $lt: new Date(date) } },
+					{ publishedAt: new Date(date), _id: { $lt: new ObjectId(id) } },
+				],
+			};
+		}
+
+		const sort: Sort = { updatedAt: -1, _id: -1 };
+
+		const docs = await findNews(filter, sort, reelsReq.limit + 1);
+
+		const hasMore = docs.length > reelsReq.limit;
+		const page = hasMore ? docs.slice(0, reelsReq.limit) : docs;
+
+		const nextCursor =
+			hasMore && page.length
+				? encode({
+						date: page[page.length - 1]!.updatedAt!.toISOString(),
+						id: String(page[page.length - 1]!._id),
+					})
+				: undefined;
+
+		const reformattedReels = page.map((r) =>
+			convertNewToReel(r, `${req.protocol}://${req.host}${r.videoUrl}`),
+		);
+
+		return { items: reformattedReels, nextCursor };
+	} catch (err) {
+		throw new Error(`Failed to get reels: ${err}`);
 	}
+};
 
-	const sort: Sort = { updatedAt: -1, _id: -1 };
+export const getReelsById = async (req: FastifyRequest) => {
+	const { id } = req.params as { id: string };
+	try {
+		const doc = await findNewById(id);
+		if (!doc) throw new Error(`Reel: ${id} not found`);
 
-	const docs = await findNews(filter, sort, reelsReq.limit + 1);
+		const videoUrl = `${req.protocol}://${req.host}${doc.videoUrl}`;
 
-	const hasMore = docs.length > reelsReq.limit;
-	const page = hasMore ? docs.slice(0, reelsReq.limit) : docs;
-
-	const nextCursor =
-		hasMore && page.length
-			? encode({
-					date: page[page.length - 1]!.updatedAt!.toISOString(),
-					id: String(page[page.length - 1]!._id),
-				})
-			: undefined;
-
-	const reformattedReels = page.map((r) => ({
-		id: String(r._id),
-		headline: r.properties.headline,
-		tickers: r.properties.symbols,
-		playbackUrl: `${req.protocol}://${req.host}${r.videoUrl}`,
-		publishedAt: r.updatedAt,
-	}));
-
-	return { items: reformattedReels, nextCursor };
+		return convertNewToReel(doc, videoUrl);
+	} catch (err) {
+		throw new Error(`Unable to get reel ${id} because: ${err}`);
+	}
 };

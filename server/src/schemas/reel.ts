@@ -27,3 +27,13 @@ export const getReelsSchema = {
 		},
 	},
 };
+
+export const getReelsByIdSchema = {
+	schema: {
+		params: z.object({ id: z.string() }),
+		description: 'Get reels by Id',
+		response: {
+			200: reelBody,
+		},
+	},
+};

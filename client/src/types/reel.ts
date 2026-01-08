@@ -3,8 +3,9 @@ export type Reel = {
 	headline: string;
 	tickers: string[];
 	playbackUrl: string;
-	posterUrl?: string | null;
+	posterUrl?: string;
 	publishedAt?: string;
+	caption?: string;
 };
 
 export type FeedResponse = {
@@ -17,4 +18,12 @@ export type ReelCardParams = {
 	active: boolean;
 	muted: boolean;
 	onBecameActive: () => void;
+};
+
+export type ReelsViewerProps = {
+	items: Reel[];
+	activeIndex: number;
+	setActiveIndex: (i: number) => void;
+	initialReelId?: string;
+	emptyState?: React.ReactNode;
 };

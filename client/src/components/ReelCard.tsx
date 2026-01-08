@@ -38,7 +38,7 @@ const ReelCard = ({ reel, active, muted, onBecameActive }: ReelCardParams) => {
 			</div>
 
 			<div className="actionRail">
-				<ShareButton title={reel.headline} text={reel.tickers?.join(', ')} />
+				<ShareButton reelId={reel.id} title={reel.headline} text={reel.caption} />
 			</div>
 
 			<div className="reelMeta">

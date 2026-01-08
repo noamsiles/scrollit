@@ -1,13 +1,15 @@
 import { shareReel } from '../utils/share';
 
-const ShareButton = ({ title, text }: { title: string; text?: string }) => {
+const ShareButton = ({ reelId, title, text }: { reelId: string; title: string; text?: string }) => {
 	return (
 		<button
 			type="button"
 			className="actionBtn"
 			onClick={(e) => {
 				e.stopPropagation();
-				shareReel({ title, text, url: window.location.href });
+
+				const url = `${window.location.origin}/reel/${reelId}`;
+				shareReel({ title, text, url });
 			}}
 			aria-label="Share"
 		>
