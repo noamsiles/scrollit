@@ -1,8 +1,8 @@
 import { type Filter, ObjectId, type Sort } from 'mongodb';
-import config from '../config';
-import { createCollectionOperations } from '../db/operations';
-import { type News, type newStatus, newStatuses } from '../types/collections/news';
-import type { SingleNew } from '../types/news';
+import config from '../config/index.js';
+import { createCollectionOperations } from '../db/operations.js';
+import { type News, type newStatus, newStatuses } from '../types/collections/news.js';
+import type { SingleNew } from '../types/news.js';
 
 const { insertMany, findOne, findMany, updateOne, updateMany } = createCollectionOperations<News>(
 	config.dbName,

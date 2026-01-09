@@ -1,6 +1,6 @@
 import { MongoClient } from 'mongodb';
-import config from '../config';
-import logger from '../utils/logger';
+import config from '../config/index.js';
+import logger from '../utils/logger.js';
 
 const { dbUrl } = config;
 const client = new MongoClient(dbUrl);

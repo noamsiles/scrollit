@@ -1,9 +1,9 @@
-import config from '../../config';
-import { NINUTES_MS } from '../../jobs/manager';
-import { findNews, updateNewsStatus, updateVideoOfNew } from '../../repositories/news';
-import { newStatuses } from '../../types/collections/news';
-import logger from '../../utils/logger';
-import createReelVideo from './create-reel';
+import config from '../../config/index.js';
+import { NINUTES_MS } from '../../jobs/manager.js';
+import { findNews, updateNewsStatus, updateVideoOfNew } from '../../repositories/news.js';
+import { newStatuses } from '../../types/collections/news.js';
+import logger from '../../utils/logger.js';
+import createReelVideo from './create-reel.js';
 
 export const createVideos = async () => {
 	try {

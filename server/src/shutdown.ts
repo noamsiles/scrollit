@@ -1,9 +1,9 @@
-import { closeDB } from './db/client';
-import { stopVideosCreation } from './jobs/create-videos';
-import { stopNewsPolling } from './jobs/load-news';
-import { stopSummerize } from './jobs/summerize';
-import { CloseServer } from './server';
-import logger from './utils/logger';
+import { closeDB } from './db/client.js';
+import { stopVideosCreation } from './jobs/create-videos.js';
+import { stopNewsPolling } from './jobs/load-news.js';
+import { stopSummerize } from './jobs/summerize.js';
+import { CloseServer } from './server.js';
+import logger from './utils/logger.js';
 
 const terminateProcessSignals = ['SIGINT', 'SIGTERM'];
 

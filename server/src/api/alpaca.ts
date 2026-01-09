@@ -1,5 +1,5 @@
-import config from '../config';
-import createReq from '.';
+import config from '../config/index.js';
+import createReq from './index.js';
 
 export const alpacaDataReq = createReq(config.alpacaMarketDataUrl, {
 	headers: {

@@ -1,9 +1,9 @@
 import type { FastifyRequest } from 'fastify';
 import { type Filter, ObjectId, type Sort, type WithId } from 'mongodb';
-import { findNewById, findNews } from '../repositories/news';
-import { type News, newStatuses } from '../types/collections/news';
-import type { GetReelsQuery } from '../types/reel';
-import { decode, encode } from '../utils/encoding';
+import { findNewById, findNews } from '../repositories/news.js';
+import { type News, newStatuses } from '../types/collections/news.js';
+import type { GetReelsQuery } from '../types/reel.js';
+import { decode, encode } from '../utils/encoding.js';
 
 const convertNewToReel = (news: WithId<News>, videoUrl: string) => ({
 	id: String(news._id),

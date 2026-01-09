@@ -1,7 +1,7 @@
-import type { News } from '../../types/collections/news';
-import { trimText } from '../../utils/trim-text';
-import fetchArticleText from './fetch-article-data';
-import hfSummarize from './hf-summerize';
+import type { News } from '../../types/collections/news.js';
+import { trimText } from '../../utils/trim-text.js';
+import fetchArticleText from './fetch-article-data.js';
+import hfSummarize from './hf-summerize.js';
 
 export const summarizeNewsItem = async (newItem: News['properties']) => {
 	try {

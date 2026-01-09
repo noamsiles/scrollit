@@ -1,8 +1,8 @@
-import getHFClient from '../../api/hf';
-import config from '../../config';
-import type { News } from '../../types/collections/news';
-import sleep from '../../utils/sleep';
-import { keepMaxTwoSentences, normalize, trimText } from '../../utils/trim-text';
+import getHFClient from '../../api/hf.js';
+import config from '../../config/index.js';
+import type { News } from '../../types/collections/news.js';
+import sleep from '../../utils/sleep.js';
+import { keepMaxTwoSentences, normalize, trimText } from '../../utils/trim-text.js';
 
 // const removeAdviceLanguage = (text: string) => {
 // 	let out = normalize(text);

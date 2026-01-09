@@ -9,18 +9,19 @@ services:
     env_file:
       - .env.client
     build:
-      context: ./client
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: client/Dockerfile
     restart: "no"
     volumes:
       - client_dist:/out
     command: >
-      sh -c "rm -rf /out/* && cp -r /app/dist/* /out/"
+      sh -c "rm -rf /out/* && cp -r /repo/client/dist/. /out/"
+
 
   server:
     build:
-      context: ./server
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: server/Dockerfile
     restart: unless-stopped
     depends_on:
       - mongo
@@ -31,8 +32,8 @@ services:
     ports:
       - "3000:3000"
     volumes:
-      - client_dist:/app/public/app
-      - reels_data:/app/public/reels
+      - client_dist:/app/server/public/app
+      - reels_data:/app/server/public/reels
 
 volumes:
   mongo_data:

@@ -1,5 +1,5 @@
 import type { Document, Filter, OptionalUnlessRequiredId, Sort } from 'mongodb';
-import { getDB } from './client';
+import { getDB } from './client.js';
 
 const getCollection = <T extends Document>(dbName: string, collectionName: string) =>
 	getDB(dbName).collection<T>(collectionName);

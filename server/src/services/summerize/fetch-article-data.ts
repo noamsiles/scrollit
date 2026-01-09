@@ -1,7 +1,7 @@
 import { Readability } from '@mozilla/readability';
 import { JSDOM } from 'jsdom';
-import { alpacaSourceSiteReq } from '../../api/alpaca';
-import { normalize } from '../../utils/trim-text';
+import { alpacaSourceSiteReq } from '../../api/alpaca.js';
+import { normalize } from '../../utils/trim-text.js';
 
 const fetchArticleText = async (url: string) => {
 	try {

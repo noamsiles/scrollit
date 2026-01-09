@@ -1,5 +1,5 @@
 import z from 'zod';
-import { newStatuses } from '../types/collections/news';
+import { newStatuses } from '../types/collections/news.js';
 
 export const reelBody = z.object({
 	id: z.string(),

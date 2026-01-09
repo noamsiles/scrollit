@@ -1,24 +1,28 @@
 FROM node:20-bookworm-slim
 
-# ffmpeg + certs for https downloads
 RUN apt-get update \
   && apt-get install -y --no-install-recommends ffmpeg ca-certificates \
   && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
-# install deps (use caching)
-COPY package*.json ./
-RUN npm ci
+# Root tsconfigs (needed because server tsconfig extends ../tsconfig.base.json)
+COPY tsconfig.base.json tsconfig.json ./
 
-# copy source and build
-COPY . .
-RUN npm run build
+# Install server deps
+COPY server/package*.json ./server/
+RUN cd server && npm ci
 
-# keep only production deps (optional but good)
-RUN npm prune --omit=dev
+# Copy server source
+COPY server ./server
+
+# Build
+RUN cd server && npm run build
+
+# Keep prod deps only
+RUN cd server && npm prune --omit=dev
 
 ENV NODE_ENV=production
 EXPOSE 3000
 
-CMD ["npm", "start"]
+CMD ["sh", "-c", "cd /app/server && npm start"]

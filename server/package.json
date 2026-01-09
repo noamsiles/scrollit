@@ -6,7 +6,7 @@
 	"scripts": {
 		"start": "node dist/index.js",
 		"dev": "tsx watch index.ts | pino-pretty",
-		"build": "npm run clean && tsc"
+		"build": "rm -r dist/* || true && tsc"
 	},
 	"keywords": [],
 	"author": "",

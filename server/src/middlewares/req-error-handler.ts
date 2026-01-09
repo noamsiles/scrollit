@@ -1,6 +1,6 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { ZodError } from 'zod';
-import logger from '../utils/logger';
+import logger from '../utils/logger.js';
 
 const reqErrorHandler = (err: Error, _req: FastifyRequest, reply: FastifyReply) => {
 	if (err instanceof ZodError) {

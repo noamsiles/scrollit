@@ -7,10 +7,10 @@ import {
 	validatorCompiler,
 	type ZodTypeProvider,
 } from 'fastify-type-provider-zod';
-import config from './config';
-import reqErrorHandler from './middlewares/req-error-handler';
-import apiRoutes from './routes';
-import logger from './utils/logger';
+import config from './config/index.js';
+import reqErrorHandler from './middlewares/req-error-handler.js';
+import apiRoutes from './routes/index.js';
+import logger from './utils/logger.js';
 
 const app = fastify({ loggerInstance: logger })
 	.setValidatorCompiler(validatorCompiler)
@@ -24,8 +24,7 @@ app.register(cors, {
 });
 
 app.register(fastifyStatic, {
-	root: path.resolve(__dirname, '../public'),
-	prefix: '/',
+	root: path.resolve(process.cwd(), 'public'),
 });
 
 await app.register(apiRoutes, { prefix: '/api' });
@@ -34,9 +33,16 @@ app.get('/health', async (_request: FastifyRequest, reply: FastifyReply) => {
 	reply.code(200).send({ message: 'Hello world!' });
 });
 
-app.get('/*', async (req, reply) => {
-	if (req.raw.url?.startsWith('/api')) return reply.callNotFound();
-	return reply.sendFile('app/index.html');
+app.setNotFoundHandler((req, reply) => {
+	const url = req.raw.url ?? '/';
+
+	// keep API and reels as 404
+	if (url.startsWith('/api') || url.startsWith('/reels')) {
+		return reply.code(404).send('404 Not Found');
+	}
+
+	// serve SPA entry
+	return reply.sendFile('index.html');
 });
 
 await app.ready();

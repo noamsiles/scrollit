@@ -1,8 +1,8 @@
-import { StartDB } from './db/client';
-import { startvideosCreationJob } from './jobs/create-videos';
-import { startNewsPollingJob } from './jobs/load-news';
-import { startSummerizeJob } from './jobs/summerize';
-import { StartServer } from './server';
+import { StartDB } from './db/client.js';
+import { startvideosCreationJob } from './jobs/create-videos.js';
+import { startNewsPollingJob } from './jobs/load-news.js';
+import { startSummerizeJob } from './jobs/summerize.js';
+import { StartServer } from './server.js';
 
 const loadProgram = async () => {
 	try {

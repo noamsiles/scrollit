@@ -1,5 +1,5 @@
 import { InferenceClient } from '@huggingface/inference';
-import config from '../config';
+import config from '../config/index.js';
 
 let hfClient: InferenceClient | null = null;
 

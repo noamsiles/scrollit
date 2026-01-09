@@ -1,7 +1,7 @@
-import { alpacaDataReq } from '../api/alpaca';
-import { insertNews } from '../repositories/news';
-import type { AlpacaNewsParams, NewsRes } from '../types/news';
-import logger from '../utils/logger';
+import { alpacaDataReq } from '../api/alpaca.js';
+import { insertNews } from '../repositories/news.js';
+import type { AlpacaNewsParams, NewsRes } from '../types/news.js';
+import logger from '../utils/logger.js';
 
 const fetchNews = async (params: AlpacaNewsParams): Promise<NewsRes> => {
 	try {

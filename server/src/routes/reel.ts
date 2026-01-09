@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
-import { getReelsByIdSchema, getReelsSchema } from '../schemas/reel';
-import { getReels, getReelsById } from '../services/reels';
+import { getReelsByIdSchema, getReelsSchema } from '../schemas/reel.js';
+import { getReels, getReelsById } from '../services/reels.js';
 
 const reelRoutes = async (app: FastifyInstance) => {
 	app

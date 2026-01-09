@@ -2,10 +2,10 @@ import { existsSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { downloadImage } from '../../api/alpaca';
-import { escapeForDrawtext, getFFMPEGArgs, getVF } from '../../schemas/ffmpeg';
-import runCmd from '../../utils/run-cmd';
-import { normalize } from '../../utils/trim-text';
+import { downloadImage } from '../../api/alpaca.js';
+import { escapeForDrawtext, getFFMPEGArgs, getVF } from '../../schemas/ffmpeg.js';
+import runCmd from '../../utils/run-cmd.js';
+import { normalize } from '../../utils/trim-text.js';
 
 const getBackground = async (imageUrl: string, tmpImage: string) => {
 	try {

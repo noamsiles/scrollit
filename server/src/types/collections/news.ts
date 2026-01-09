@@ -1,4 +1,4 @@
-import type { SingleNew } from '../news';
+import type { SingleNew } from '../news.js';
 
 export enum newStatuses {
 	New = 'new',

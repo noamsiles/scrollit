@@ -1,7 +1,7 @@
-import config from '../config';
-import createVideos from '../services/reel-creation/handle-creation';
-import logger from '../utils/logger';
-import tick, { NINUTES_MS } from './manager';
+import config from '../config/index.js';
+import createVideos from '../services/reel-creation/handle-creation.js';
+import logger from '../utils/logger.js';
+import tick, { NINUTES_MS } from './manager.js';
 
 let timer: ReturnType<typeof setInterval> | null = null;
 

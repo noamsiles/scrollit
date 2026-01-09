@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import logger from './logger';
+import logger from './logger.js';
 
 export const runCmd = async (bin: string, args: string[]) =>
 	await new Promise<string>((res, rej) => {

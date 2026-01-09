@@ -1,7 +1,7 @@
-import config from '../config';
-import { ingestAlpacaNews } from '../services/fetch-news';
-import logger from '../utils/logger';
-import tick, { NINUTES_MS } from './manager';
+import config from '../config/index.js';
+import { ingestAlpacaNews } from '../services/fetch-news.js';
+import logger from '../utils/logger.js';
+import tick, { NINUTES_MS } from './manager.js';
 
 let timer: ReturnType<typeof setInterval> | null = null;
 
