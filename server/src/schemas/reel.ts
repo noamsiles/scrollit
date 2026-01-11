@@ -4,7 +4,7 @@ import { newStatuses } from '../types/collections/news.js';
 export const reelBody = z.object({
 	id: z.string(),
 	headline: z.string().min(3),
-	tickers: z.array(z.string().min(1)).min(1),
+	tickers: z.array(z.string().min(1)),
 	playbackUrl: z.url(),
 	status: z.enum(Object.values(newStatuses)).default(newStatuses.Published),
 	publishedAt: z.date('iso'),
