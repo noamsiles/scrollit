@@ -8,6 +8,14 @@ export const reelBody = z.object({
 	playbackUrl: z.url(),
 	status: z.enum(Object.values(newStatuses)).default(newStatuses.Published),
 	publishedAt: z.date('iso'),
+	// `caption` used to be produced by the service but omitted here, which made
+	// zod strip it from every response. The client never saw the summary text.
+	caption: z.string().optional(),
+	// Attribution for the original article. The reel is derived from a third
+	// party's reporting, so the publisher name and a link back must travel with
+	// it to the client.
+	source: z.string().optional(),
+	sourceUrl: z.url().optional(),
 });
 
 export const getReelsQuery = z.object({

@@ -3,7 +3,7 @@ import { NINUTES_MS } from '../../jobs/manager.js';
 import { findNews, updateNewsStatus, updateVideoOfNew } from '../../repositories/news.js';
 import { newStatuses } from '../../types/collections/news.js';
 import logger from '../../utils/logger.js';
-import createReelVideo from './create-reel.js';
+import buildReel from './build-reel.js';
 
 export const createVideos = async () => {
 	try {
@@ -33,14 +33,8 @@ export const createVideos = async () => {
 		// await Promise.all(
 		// 	claimed.map(async (doc) => {
 		for (const doc of claimed) {
-			const prop = doc.properties;
-
-			const imageUrl = prop.images?.length ? (prop.images[0]?.url ?? undefined) : undefined;
-
-			const id = String(doc._id);
-
 			try {
-				const videoUrl = await createReelVideo(id, doc.caption!, imageUrl);
+				const videoUrl = await buildReel(doc);
 				await updateVideoOfNew(doc._id, videoUrl);
 			} catch (err) {
 				logger.error(err, doc._id.toString());

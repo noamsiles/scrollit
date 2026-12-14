@@ -12,6 +12,10 @@ const convertNewToReel = (news: WithId<News>, videoUrl: string) => ({
 	playbackUrl: videoUrl,
 	publishedAt: news.updatedAt,
 	caption: news.caption,
+	// Coerced to undefined: zod .optional() rejects the empty strings Alpaca
+	// can return, which would fail serialization for the entire response.
+	source: news.properties.source || undefined,
+	sourceUrl: news.properties.url || undefined,
 	posterUrl: undefined,
 });
 

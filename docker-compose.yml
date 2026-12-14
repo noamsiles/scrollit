@@ -32,7 +32,7 @@ services:
     ports:
       - "3000:3000"
     volumes:
-      - client_dist:/app/server/public/app
+      - client_dist:/app/server/public
       - reels_data:/app/server/public/reels
 
 volumes:

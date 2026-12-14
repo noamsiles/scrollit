@@ -18,8 +18,15 @@ import { keepMaxTwoSentences, normalize, trimText } from '../../utils/trim-text.
 // 	return normalize(out);
 // }
 
-const buildInputText = (newItem: News['properties'], articleText?: string) => {
-	const mainText = articleText?.trim() || newItem.content?.trim() || newItem.summary?.trim() || '';
+/**
+ * Builds the summarizer input from the Alpaca News API payload only.
+ *
+ * There is intentionally no article-scraping path here. `content` is populated
+ * only when the news request asks Alpaca for it (ALPACA_INCLUDE_CONTENT);
+ * otherwise this falls back to `summary`, and finally to the headline alone.
+ */
+const buildInputText = (newItem: News['properties']) => {
+	const mainText = newItem.content?.trim() || newItem.summary?.trim() || '';
 
 	const headerLines = [
 		newItem.headline ? `Headline: ${newItem.headline}` : '',
@@ -36,10 +43,10 @@ const buildInputText = (newItem: News['properties'], articleText?: string) => {
 	return trimText(combined, 4000);
 };
 
-export const hfSummarize = async (newItem: News['properties'], articleText?: string) => {
+export const hfSummarize = async (newItem: News['properties']) => {
 	const client = getHFClient();
 
-	const inputText = buildInputText(newItem, articleText);
+	const inputText = buildInputText(newItem);
 
 	const inputs = inputText.trim() ? inputText : `Headline: ${newItem.headline}`;
 

@@ -1,4 +1,5 @@
 import { alpacaDataReq } from '../api/alpaca.js';
+import config from '../config/index.js';
 import { insertNews } from '../repositories/news.js';
 import type { AlpacaNewsParams, NewsRes } from '../types/news.js';
 import logger from '../utils/logger.js';
@@ -14,8 +15,20 @@ const fetchNews = async (params: AlpacaNewsParams): Promise<NewsRes> => {
 
 export const ingestAlpacaNews = async (limit = 20, symbols?: string[]) => {
 	try {
-		const symbolsParam = symbols?.length ? symbols.join(',') : undefined;
-		const res = await fetchNews({ symbols: symbolsParam, limit });
+		// Falls back to the configured universe. Without a filter Alpaca returns
+		// mostly micro-cap press releases; see config/symbols.ts.
+		const list = symbols?.length ? symbols : config.alpacaSymbols;
+		const symbolsParam = list.length ? list.join(',') : undefined;
+
+		// Article text is requested through Alpaca's own API rather than scraped
+		// from the publisher's site. Set ALPACA_INCLUDE_CONTENT=false to fall back
+		// to headline + summary only.
+		const res = await fetchNews({
+			symbols: symbolsParam,
+			limit,
+			include_content: config.alpacaIncludeContent,
+			exclude_contentless: config.alpacaExcludeContentless,
+		});
 
 		await insertNews(res.news);
 
