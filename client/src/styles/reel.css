@@ -124,6 +124,18 @@
 	opacity: 0.9;
 }
 
+.source {
+	margin-top: 6px;
+	font-size: 12px;
+	opacity: 0.75;
+}
+
+.source a {
+	color: inherit;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
 .hint {
 	margin-top: 10px;
 	font-size: 12px;

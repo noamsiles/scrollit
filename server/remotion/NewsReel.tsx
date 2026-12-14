@@ -33,6 +33,8 @@ export type NewsReelProps = {
 	imageUrl?: string;
 	/** Photographer and licence. Required by CC BY and CC BY-SA. */
 	imageCredit?: string;
+	/** Background music bed under the content. Off until decided otherwise. */
+	music?: boolean;
 };
 
 export const DEFAULT_PROPS: NewsReelProps = {
@@ -201,6 +203,7 @@ export const NewsReel: React.FC<NewsReelProps> = ({
 	lang,
 	imageUrl,
 	imageCredit,
+	music = false,
 }) => {
 	const accent = accentFor(ticker);
 	const frame = useCurrentFrame();
@@ -215,7 +218,13 @@ export const NewsReel: React.FC<NewsReelProps> = ({
 
 	return (
 		<AbsoluteFill style={{ backgroundColor: BG, fontFamily }}>
-			<Audio src={bedFor(ticker)} volume={(f) => 0.55 * interpolate(f, [durationInFrames - 45, durationInFrames], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })} />
+			{/* Off by default: no music. Faded out over the last 45 frames when on. */}
+			{music ? (
+				<Audio
+					src={bedFor(ticker)}
+					volume={(f) => 0.55 * interpolate(f, [durationInFrames - 45, durationInFrames], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}
+				/>
+			) : null}
 
 			{imageUrl ? (
 				<PhotoBackdrop src={imageUrl} accent={accent} />

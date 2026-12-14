@@ -6,6 +6,10 @@ export type Reel = {
 	posterUrl?: string;
 	publishedAt?: string;
 	caption?: string;
+	/** Publisher of the original article, for attribution. */
+	source?: string;
+	/** Link back to the original article. */
+	sourceUrl?: string;
 };
 
 export type FeedResponse = {
