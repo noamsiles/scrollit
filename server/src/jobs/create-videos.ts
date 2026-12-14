@@ -1,16 +1,19 @@
 import config from '../config/index.js';
 import createVideos from '../services/reel-creation/handle-creation.js';
 import logger from '../utils/logger.js';
-import tick, { NINUTES_MS } from './manager.js';
+import createJob, { NINUTES_MS } from './manager.js';
 
 let timer: ReturnType<typeof setInterval> | null = null;
+
+const tick = createJob('videos creation', createVideos);
 
 export const startvideosCreationJob = async () => {
 	logger.info('Start videos creation job');
 
-	await tick(createVideos);
+	// Not awaited: a slow first render must not hold up startup.
+	void tick();
 
-	timer = setInterval(async () => await tick(createVideos), config.videoIntevals * NINUTES_MS);
+	timer = setInterval(tick, config.videoIntevals * NINUTES_MS);
 };
 
 export const stopVideosCreation = () => {

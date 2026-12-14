@@ -1,19 +1,18 @@
 import config from '../config/index.js';
 import { ingestAlpacaNews } from '../services/fetch-news.js';
 import logger from '../utils/logger.js';
-import tick, { NINUTES_MS } from './manager.js';
+import createJob, { NINUTES_MS } from './manager.js';
 
 let timer: ReturnType<typeof setInterval> | null = null;
+
+const tick = createJob('news polling', ingestAlpacaNews);
 
 export const startNewsPollingJob = async () => {
 	logger.info('Start polling news job');
 
-	await tick(ingestAlpacaNews);
+	void tick();
 
-	timer = setInterval(
-		async () => await tick(ingestAlpacaNews),
-		config.loadNewsIntevals * NINUTES_MS,
-	);
+	timer = setInterval(tick, config.loadNewsIntevals * NINUTES_MS);
 };
 
 export const stopNewsPolling = () => {

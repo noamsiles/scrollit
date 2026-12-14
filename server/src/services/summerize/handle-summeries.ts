@@ -1,45 +1,71 @@
+import type { Filter } from 'mongodb';
 import config from '../../config/index.js';
 import { NINUTES_MS } from '../../jobs/manager.js';
-import { findNews, updateCaptionOfNew, updateNewsStatus } from '../../repositories/news.js';
-import { newStatuses } from '../../types/collections/news.js';
+import { type News, newStatuses } from '../../types/collections/news.js';
 import logger from '../../utils/logger.js';
+import {
+	claimNext,
+	completeLease,
+	failLease,
+	logSkippedBacklog,
+	migrateLegacyPending,
+	reapExpiredLeases,
+} from '../leases.js';
 import summarizeNewsItem from './fetch-summeries.js';
+
+/** Most items summarized in one tick; the rest wait for the next tick. */
+const BATCH_SIZE = 20;
+/** Summarizer calls in flight at once. */
+const CONCURRENCY = 2;
+const LEASE_MS = 10 * NINUTES_MS;
 
 const handleSummeries = async () => {
 	try {
-		const now = new Date();
-		const since = new Date(now.getTime() - config.maxPastTimeTosummerizeInMinutes * NINUTES_MS);
+		await migrateLegacyPending();
+		await reapExpiredLeases(newStatuses.Summarizing, newStatuses.New);
 
-		const claimed = await updateNewsStatus(
-			{
-				status: newStatuses.New,
-				updatedAt: { $gte: since },
-				caption: { $exists: false },
-			},
-			newStatuses.VideoPending,
-		);
+		const since = new Date(Date.now() - config.maxPastTimeTosummerizeInMinutes * NINUTES_MS);
+		const waiting: Filter<News> = { status: newStatuses.New, caption: { $exists: false } };
 
-		if (!claimed) return;
+		await logSkippedBacklog('summerize', waiting, since);
 
-		const newsToSummerize = await findNews({
-			status: newStatuses.VideoPending,
-			updatedAt: { $gte: now },
-			caption: { $exists: false },
-		});
+		let slots = BATCH_SIZE;
+		let done = 0;
 
-		await Promise.all(
-			newsToSummerize.map(async (n) => {
+		// Each worker claims one item at a time, so a lease only starts when the
+		// item is actually being summarized.
+		const worker = async () => {
+			while (slots > 0) {
+				slots--;
+
+				const n = await claimNext(
+					{ ...waiting, updatedAt: { $gte: since } },
+					newStatuses.Summarizing,
+					LEASE_MS,
+					{ updatedAt: 1 },
+				);
+				if (!n) return;
+
 				try {
 					const caption = await summarizeNewsItem(n.properties);
-					await updateCaptionOfNew(n._id, caption);
+					const saved = await completeLease(n._id, newStatuses.Summarizing, {
+						caption,
+						status: newStatuses.Summarized,
+					});
+					if (saved) done++;
 				} catch (err) {
 					logger.error(err, n._id.toString());
-					await updateNewsStatus({ _id: n._id }, newStatuses.Failed);
+					await failLease(n._id, newStatuses.Summarizing);
 				}
-			}),
-		);
+			}
+		};
 
-		logger.info('Summerize completed!');
+		const results = await Promise.allSettled(Array.from({ length: CONCURRENCY }, worker));
+		for (const r of results) {
+			if (r.status === 'rejected') logger.error(r.reason, 'Summerize worker stopped');
+		}
+
+		logger.info({ done }, 'Summerize completed!');
 	} catch (err) {
 		logger.error(err, 'Unable to handle summeries');
 	}
