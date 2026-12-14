@@ -30,9 +30,14 @@ export const ingestAlpacaNews = async (limit = 20, symbols?: string[]) => {
 			exclude_contentless: config.alpacaExcludeContentless,
 		});
 
-		await insertNews(res.news);
+		if (!res.news?.length) {
+			logger.info('News polled, no items returned');
+			return;
+		}
 
-		logger.info('News polled successfully!');
+		const inserted = await insertNews(res.news);
+
+		logger.info(`News polled successfully! ${inserted} new of ${res.news.length}`);
 	} catch (err) {
 		logger.error(err, 'Unable to poll news');
 	}

@@ -28,11 +28,13 @@ export const getReels = async (req: FastifyRequest) => {
 		if (reelsReq.cursor) {
 			const { date, id }: { date: string; id: string } = decode(reelsReq.cursor);
 
+			// Must match the sort below (updatedAt, then _id as tie-breaker). publishedAt
+			// only exists in the API response, it is not a stored field.
 			filter = {
 				...filter,
 				$or: [
-					{ publishedAt: { $lt: new Date(date) } },
-					{ publishedAt: new Date(date), _id: { $lt: new ObjectId(id) } },
+					{ updatedAt: { $lt: new Date(date) } },
+					{ updatedAt: new Date(date), _id: { $lt: new ObjectId(id) } },
 				],
 			};
 		}
